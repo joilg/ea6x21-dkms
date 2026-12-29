@@ -870,12 +870,26 @@ static int skw_remove_key(struct wiphy *wiphy, struct net_device *dev,
 	return 0;
 }
 
-static int skw_del_key(struct wiphy *wiphy, struct net_device *dev,
+static int skw_del_key(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
+			struct wireless_dev *wdev,
+#else
+			struct net_device *dev,
+#endif
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
 			int link_id,
 #endif
-			u8 key_idx, bool pairwise, const u8 *addr)
+			u8 key_idx,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
+			enum nl80211_key_type nl_key_type, const u8 *addr)
+#else
+			bool pairwise, const u8 *addr)
+#endif
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
+	struct net_device *dev = wdev->netdev;
+	bool pairwise = nl_key_type == NL80211_KEYTYPE_PAIRWISE;
+#endif
 	int ret, key_type;
 	struct skw_key_conf *conf;
 	const u8 *mac = NULL;
